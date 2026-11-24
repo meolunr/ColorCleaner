@@ -154,43 +154,6 @@ def patch_system_ui():
         return
     apk.decode()
 
-    ccglobal.log('禁用控制中心时钟红1')
-    smali = apk.open_smali('com/oplus/systemui/common/clock/OplusClockExImpl.smali')
-    specifier = MethodSpecifier()
-    specifier.name = 'setTextWithRedOneStyle'
-    specifier.parameters = 'Landroid/widget/TextView;Ljava/lang/CharSequence;'
-    specifier.return_type = 'Z'
-    new_body = '''\
-.method public setTextWithRedOneStyle(Landroid/widget/TextView;Ljava/lang/CharSequence;)Z
-    .locals 0
-
-    invoke-virtual {p1, p2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
-
-    iget-boolean p0, p0, Lcom/oplus/systemui/common/clock/OplusClockExImpl;->mIsDateTimePanel:Z
-
-    return p0
-.end method
-'''
-    smali.method_replace(specifier, new_body)
-
-    smali = apk.open_smali('com/oplus/keyguard/utils/KeyguardUtils$Companion.smali')
-    specifier = MethodSpecifier()
-    specifier.name = 'getSpannedHourString'
-    specifier.parameters = 'Landroid/content/Context;Ljava/lang/String;'
-    specifier.return_type = 'Landroid/text/SpannableStringBuilder;'
-    new_body = '''\
-.method public final getSpannedHourString(Landroid/content/Context;Ljava/lang/String;)Landroid/text/SpannableStringBuilder;
-    .locals 0
-
-    new-instance p1, Landroid/text/SpannableStringBuilder;
-
-    invoke-direct {p1, p2}, Landroid/text/SpannableStringBuilder;-><init>(Ljava/lang/CharSequence;)V
-
-    return p1
-.end method
-'''
-    smali.method_replace(specifier, new_body)
-
     ccglobal.log('去除开发者选项通知')
     smali = apk.open_smali('com/oplus/systemui/statusbar/controller/SystemPromptController.smali')
     specifier = MethodSpecifier()
@@ -423,41 +386,6 @@ def patch_theme_store():
     specifier.name = 'onReceive'
     specifier.parameters = 'Landroid/content/Context;Landroid/content/Intent;'
     smali.method_return_null(specifier)
-
-    apk.build()
-
-
-def disable_lock_screen_red_one():
-    apk = ApkFile('system_ext/app/KeyguardClockBase/KeyguardClockBase.apk')
-    if apk.not_need_modify():
-        return
-    apk.decode()
-
-    ccglobal.log('禁用锁屏时钟红1')
-    smali = apk.open_smali('com/oplus/keyguard/clock/base/widget/CustomizedTextView.smali')
-    specifier = MethodSpecifier()
-    specifier.name = 'setHourText'
-    specifier.parameters = 'Z'
-    smali.method_nop(specifier)
-
-    apk.build()
-
-
-def disable_launcher_clock_red_one():
-    apk = ApkFile('my_stock/app/Clock/Clock.apk')
-    if apk.not_need_modify():
-        return
-    apk.decode()
-
-    ccglobal.log('禁用桌面时钟小部件红1')
-    smali = apk.find_smali('"DeviceUtils"', '"not found class:com.oplus.widget.OplusTextClock"').pop()
-    specifier = MethodSpecifier()
-    specifier.access = MethodSpecifier.Access.PUBLIC
-    specifier.is_static = True
-    specifier.parameters = ''
-    specifier.return_type = 'Z'
-    specifier.keywords.add('"not found class:com.oplus.widget.OplusTextClock"')
-    smali.method_return_boolean(specifier, False)
 
     apk.build()
 
@@ -1130,8 +1058,6 @@ def run_on_rom():
     patch_system_ui()
     patch_launcher()
     patch_theme_store()
-    disable_lock_screen_red_one()
-    disable_launcher_clock_red_one()
     show_hidden_engineer_option()
     show_netmask_and_gateway()
     patch_settings()

@@ -6,8 +6,6 @@ MODIFY_PACKAGE = (
     'com.android.systemui',
     'com.android.launcher',
     'com.heytap.themestore',
-    'com.oplus.keyguard.clock.base',
-    'com.coloros.alarmclock',
     'com.oplus.engineermode',
     'com.oplus.wirelesssettings',
     'com.android.settings',
@@ -23,7 +21,6 @@ MODIFY_PACKAGE = (
 )
 MODIFY_DELETABLE_APK = (
     'my_stock/del-app/KeKeThemeSpace/KeKeThemeSpace.apk',
-    'my_stock/del-app/Clock/Clock.apk',
     'my_stock/del-app/Calendar/Calendar.apk',
     'my_stock/del-app/OppoWeather2/OppoWeather2.apk'
 )
