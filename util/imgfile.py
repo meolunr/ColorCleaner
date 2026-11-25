@@ -62,7 +62,7 @@ def repack(file: str, partition: str, out_dir: str = '.'):
     ccglobal.log(f'打包镜像: {file}, 格式: {fs_type.name}')
     match fs_type:
         case FileSystem.EROFS:
-            subprocess.run([_MKFS_EROFS, '-zlz4hc,1', '-T', '1230768000', '--mount-point', f'/{partition}', '--fs-config-file', f'{out_dir}/config/{partition}_fs_config',
+            subprocess.run([_MKFS_EROFS, '-zlz4hc,1', '-T', '1230768000', '--fs-config-file', f'{out_dir}/config/{partition}_fs_config',
                             '--file-contexts', f'{out_dir}/config/{partition}_file_contexts', file, f'{out_dir}/{partition}'], check=True)
 
 
