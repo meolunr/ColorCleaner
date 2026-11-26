@@ -68,14 +68,15 @@ def repack(file: str, partition: str, out_dir: str = '.'):
 
 def sync_app_perm_and_context(partition: str, out_dir: str = '.'):
     out_dir = os.path.relpath(out_dir)
+    partition_dir = f'{out_dir}/{partition}'
 
     if partition == 'system':
-        app = f'system/system/app'
-        priv_app = f'system/system/priv-app'
+        app = '/system/app'
+        priv_app = '/system/priv-app'
     else:
-        app = f'{partition}/app'
-        priv_app = f'{partition}/priv-app'
-    if not os.path.exists(f'{out_dir}/{app}') and not os.path.exists(f'{out_dir}/{priv_app}'):
+        app = '/app'
+        priv_app = '/priv-app'
+    if not os.path.exists(f'{partition_dir}{app}') and not os.path.exists(f'{partition_dir}{priv_app}'):
         return
 
     existing = set()
@@ -87,21 +88,21 @@ def sync_app_perm_and_context(partition: str, out_dir: str = '.'):
     mode_output = io.StringIO()
     context_output = io.StringIO()
     for folder in (app, priv_app):
-        for root, dirs, files in os.walk(f'{out_dir}/{folder}'):
+        for root, dirs, files in os.walk(f'{partition_dir}{folder}'):
             for i in dirs:
-                i = os.path.join(os.path.relpath(root), i).replace('\\', '/')
+                i = os.path.join('/', os.path.relpath(root, partition_dir), i).replace('\\', '/')
                 if i not in existing:
                     mode_output.write(f'{i} 0 0 0755\n')
-                    context_output.write(f'/{re.escape(i)} u:object_r:system_file:s0\n')
+                    context_output.write(f'{re.escape(i)} u:object_r:system_file:s0\n')
             for i in files:
-                i = os.path.join(os.path.relpath(root), i).replace('\\', '/')
+                i = os.path.join('/', os.path.relpath(root, partition_dir), i).replace('\\', '/')
                 if i not in existing:
                     mode_output.write(f'{i} 0 0 0644\n')
-                    context_output.write(f'/{re.escape(i)} u:object_r:system_file:s0\n')
+                    context_output.write(f'{re.escape(i)} u:object_r:system_file:s0\n')
 
     if partition == 'product':
-        mode_output.write(f'product/UpdatedApp.json 0 0 0644\n')
-        context_output.write('/product/UpdatedApp\\.json u:object_r:system_file:s0\n')
+        mode_output.write(f'/UpdatedApp.json 0 0 0644\n')
+        context_output.write('/UpdatedApp\\.json u:object_r:system_file:s0\n')
 
     with open(f'{out_dir}/config/{partition}_fs_config', 'a', encoding='utf-8') as f:
         f.write(mode_output.getvalue())
