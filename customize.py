@@ -498,7 +498,7 @@ def patch_phone_manager():
     apk.decode()
 
     ccglobal.log('去除手机管家广告')
-    smali = apk.find_smali('"AdHelper.kt"', 'isSupportMarketAd', package='com/oplus/phonemanager/common/ad').pop()
+    smali = apk.find_smali('AdHelper.kt', 'isSupportMarketAd', package='com/oplus/phonemanager/common/ad').pop()
     specifier = MethodSpecifier()
     specifier.access = MethodSpecifier.Access.PUBLIC
     specifier.is_static = True
