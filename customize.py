@@ -249,56 +249,30 @@ Lcom/android/systemui/statusbar/policy/DeviceProvisionedController;')
     apk.build()
 
 
-def patch_launcher():
+def set_launcher_default_page():
     apk = ApkFile('system_ext/priv-app/OplusLauncher/OplusLauncher.apk')
     if apk.not_need_modify():
         return
     apk.decode()
 
-    ccglobal.log('允许最近任务显示内存信息')
-    smali = apk.open_smali('com/oplus/quickstep/memory/MemoryInfoManager.smali')
-    specifier = MethodSpecifier()
-    specifier.name = 'judgeWhetherAllowMemoDisplay'
-    new_body = '''\
-.method private judgeWhetherAllowMemoDisplay()V
-    .locals 1
-
-    const/4 v0, 0x1
-
-    iput-boolean v0, p0, Lcom/oplus/quickstep/memory/MemoryInfoManager;->mAllowMemoryInfoDisplay:Z
-
-    invoke-direct {p0, v0}, Lcom/oplus/quickstep/memory/MemoryInfoManager;->saveAllowMemoryInfoDisplay(Z)Z
-
-    return-void
-.end method
-'''
-    smali.method_replace(specifier, new_body)
-
-    ccglobal.log('禁用最近任务自动聚焦到下一个应用')
-    smali = apk.open_smali('com/android/common/util/AppFeatureUtils.smali')
-    specifier = MethodSpecifier()
-    specifier.name = 'isSupportAutoFocusToNextPageInOverviewState'
-    specifier.parameters = 'Z'
-    smali.method_return_boolean(specifier, False)
-
     ccglobal.log('桌面主页设置为第二页')
     pattern = r'''
-    invoke-static {}, Lcom/android/launcher/mode/LauncherModeManager;->getInstance\(\)Lcom/android/launcher/mode/LauncherModeManager;
+    (const-string [v|p]\d+, "is_have_speed_dial_widget"
 (?:.|\n)*?
-    move-result [v|p]\d+
+    invoke-static {(?:[v|p]\d+, ){2}[v|p]\d+}, Lcom/android/common/util/LauncherSharedPrefs;->getBoolean\(Landroid/content/Context;Ljava/lang/String;Z\)Z
 (?:.|\n)*?
-    (sput ([v|p]\d+), Lcom/android/launcher3/Workspace;->DEFAULT_PAGE:I)
+    :goto_\d+)
+    sput ([v|p]\d+), Lcom/android/launcher3/Workspace;->DEFAULT_PAGE:I
+'''
+    repl = r'''
+    \g<1>
+    const/4 \g<2>, 0x1
+
+    sput \g<2>, Lcom/android/launcher3/Workspace;->DEFAULT_PAGE:I
 '''
 
     smali = apk.open_smali('com/android/launcher3/Workspace.smali')
-    specifier = MethodSpecifier()
-    specifier.name = 'initWorkspace'
-    old_body = smali.find_method(specifier)
-    repl = r'''
-    const/4 \g<2>, 0x1
-
-    \g<1>
-'''
+    old_body = smali.find_constructor('Landroid/content/Context;Landroid/util/AttributeSet;')
     new_body = re.sub(pattern, repl, old_body)
     smali.method_replace(old_body, new_body)
 
@@ -306,7 +280,7 @@ def patch_launcher():
     specifier = MethodSpecifier()
     specifier.name = 'moveToDefaultScreen'
     old_body = smali.find_method(specifier)
-    new_body = re.sub(pattern, '', old_body)
+    new_body = re.sub(pattern, repl, old_body)
     smali.method_replace(old_body, new_body)
 
     apk.build()
@@ -1056,7 +1030,7 @@ def run_on_rom():
     disable_signature_verification()
     patch_oplus_services()
     patch_system_ui()
-    patch_launcher()
+    set_launcher_default_page()
     patch_theme_store()
     show_hidden_engineer_option()
     show_netmask_and_gateway()
