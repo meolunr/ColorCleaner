@@ -880,13 +880,13 @@ def patch_weather():
 
     specifier = MethodSpecifier()
     specifier.name = 'startJumpToBrowser'
-    specifier.parameters = 'Landroid/content/Context;Ljava/lang/String;ZZZZZLjava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function0;'
+    specifier.parameters = 'Landroid/content/Context;Ljava/lang/String;ZZZZZLjava/lang/Integer;Ljava/lang/String;ZLkotlin/jvm/functions/Function0;'
     new_body = f'''\
-.method public static final startJumpToBrowser(Landroid/content/Context;Ljava/lang/String;ZZZZZLjava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
+.method public static final startJumpToBrowser(Landroid/content/Context;Ljava/lang/String;ZZZZZLjava/lang/Integer;Ljava/lang/String;ZLkotlin/jvm/functions/Function0;)V
     .locals 2
     {start_web_activity_code.format(context='p0', url='p1')}
 
-    invoke-interface/range {{p9 .. p9}}, Lkotlin/jvm/functions/Function0;->invoke()Ljava/lang/Object;
+    invoke-interface/range {{p10 .. p10}}, Lkotlin/jvm/functions/Function0;->invoke()Ljava/lang/Object;
 
     return-void
 .end method
@@ -924,7 +924,7 @@ def patch_weather():
     sget-boolean ([v|p]\d+), Lcom/oplus/weather/plugin/feature/AppFeature;->isExpVersion:Z
 '''
     repl = r'''
-    const/4 \g<1>, 0x1
+    const/16 \g<1>, 0x1
 '''
 
     smali = apk.find_smali('WeatherWebActivity$mWebViewClient', 'shouldOverrideUrlLoading', package='com/oplus/weather/plugin/webview').pop()
