@@ -93,12 +93,12 @@ def sync_app_perm_and_context(partition: str, out_dir: str = '.'):
                 i = os.path.join('/', os.path.relpath(root, partition_dir), i).replace('\\', '/')
                 if i not in existing:
                     mode_output.write(f'{i} 0 0 0755\n')
-                    context_output.write(f'{re.escape(i)} u:object_r:system_file:s0\n')
+                    context_output.write(f'{escape_path(i)} u:object_r:system_file:s0\n')
             for i in files:
                 i = os.path.join('/', os.path.relpath(root, partition_dir), i).replace('\\', '/')
                 if i not in existing:
                     mode_output.write(f'{i} 0 0 0644\n')
-                    context_output.write(f'{re.escape(i)} u:object_r:system_file:s0\n')
+                    context_output.write(f'{escape_path(i)} u:object_r:system_file:s0\n')
 
     if partition == 'product':
         mode_output.write(f'/UpdatedApp.json 0 0 0644\n')
@@ -108,3 +108,7 @@ def sync_app_perm_and_context(partition: str, out_dir: str = '.'):
         f.write(mode_output.getvalue())
     with open(f'{out_dir}/config/{partition}_file_contexts', 'a', encoding='utf-8') as f:
         f.write(context_output.getvalue())
+
+
+def escape_path(path: str):
+    return re.escape(path).replace(r'\-', '-')
