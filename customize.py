@@ -388,27 +388,28 @@ def show_netmask_and_gateway():
     apk.add_smali(f'{ccglobal.MISC_DIR}/smali/WirelessSettings.smali', 'com/meolunr/colorcleaner/CcInjector.smali')
 
     ccglobal.log('显示 WLAN 设置中的子网掩码和网关')
-    smali = apk.open_smali('com/oplus/wirelesssettings/wifi/detail2/WifiAddressController.smali')
+    smali = apk.find_smali('"WifiAddressController"', '"mac_address"').pop()
+    wifi_address_controller_class = smali.get_type_signature()
+
     old_body = smali.find_constructor('Landroid/content/Context;Lcom/android/wifitrackerlib/WifiEntry;')
-    context_field = re.search(r'iput-object p1, p0, Lcom/oplus/wirelesssettings/wifi/detail2/WifiAddressController;->(\S+):Landroid/content/Context;', old_body).group(1)
+    context_field = re.search(fr'iput-object p1, p0, {wifi_address_controller_class}->(\S+):Landroid/content/Context;', old_body).group(1)
 
     specifier = MethodSpecifier()
     specifier.name = 'displayPreference'
     specifier.parameters = 'Landroidx/preference/PreferenceScreen;'
     old_body = smali.find_method(specifier)
-    pattern1 = r'''
+    pattern = r'''
     const-string [v|p]\d+, "{key}"
-'''
-    pattern2 = r'''
-    invoke-virtual {p1, [v|p]\d+}, Landroidx/preference/PreferenceGroup;->findPreference\(Ljava/lang/CharSequence;\)Landroidx/preference/Preference;
+
+    invoke-virtual {{p1, [v|p]\d+}}, Landroidx/preference/PreferenceGroup;->findPreference\(Ljava/lang/CharSequence;\)Landroidx/preference/Preference;
 
     move-result-object [v|p]\d+
 
-    iput-object [v|p]\d+, p0, Lcom/oplus/wirelesssettings/wifi/detail2/WifiAddressController;->(\S+):Landroidx/preference/Preference;
+    iput-object [v|p]\d+, p0, {this_class}->(\S+):Landroidx/preference/Preference;
 '''
-    ip_preference_field = re.search(f'{pattern1.format(key='current_ip_address')}{pattern2}', old_body).group(1)
-    ipv4_preference_field = re.search(f'{pattern1.format(key='current_ipv4_address')}{pattern2}', old_body).group(1)
-    ipv6_preference_field = re.search(f'{pattern1.format(key='current_ipv6_address')}{pattern2}', old_body).group(1)
+    ip_preference_field = re.search(pattern.format(key='current_ip_address', this_class=wifi_address_controller_class), old_body).group(1)
+    ipv4_preference_field = re.search(pattern.format(key='current_ipv4_address', this_class=wifi_address_controller_class), old_body).group(1)
+    ipv6_preference_field = re.search(pattern.format(key='current_ipv6_address', this_class=wifi_address_controller_class), old_body).group(1)
 
     specifier = MethodSpecifier()
     specifier.parameters = ''
@@ -433,13 +434,13 @@ def show_netmask_and_gateway():
     return-void
 '''
     repl = f'''\
-    iget-object v0, {this_register}, Lcom/oplus/wirelesssettings/wifi/detail2/WifiAddressController;->{context_field}:Landroid/content/Context;
+    iget-object v0, {this_register}, {wifi_address_controller_class}->{context_field}:Landroid/content/Context;
 
-    iget-object v1, {this_register}, Lcom/oplus/wirelesssettings/wifi/detail2/WifiAddressController;->{ip_preference_field}:Landroidx/preference/Preference;
+    iget-object v1, {this_register}, {wifi_address_controller_class}->{ip_preference_field}:Landroidx/preference/Preference;
 
-    iget-object v2, {this_register}, Lcom/oplus/wirelesssettings/wifi/detail2/WifiAddressController;->{ipv4_preference_field}:Landroidx/preference/Preference;
+    iget-object v2, {this_register}, {wifi_address_controller_class}->{ipv4_preference_field}:Landroidx/preference/Preference;
 
-    iget-object v3, {this_register}, Lcom/oplus/wirelesssettings/wifi/detail2/WifiAddressController;->{ipv6_preference_field}:Landroidx/preference/Preference;
+    iget-object v3, {this_register}, {wifi_address_controller_class}->{ipv6_preference_field}:Landroidx/preference/Preference;
 
     invoke-static {{v0, v1, v2, v3}}, Lcom/meolunr/colorcleaner/CcInjector;->\
 showNetmaskAndGateway(Landroid/content/Context;Landroidx/preference/Preference;Landroidx/preference/Preference;Landroidx/preference/Preference;)V
