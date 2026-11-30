@@ -511,8 +511,8 @@ def patch_phone_manager():
     ccglobal.log('去除手机管家中的安全事件')
     smali = apk.find_smali('MainWithMenuFragment.kt', '"com.coloros.securityguard"', package='com/oplus/phonemanager').pop()
     specifier = MethodSpecifier()
-    specifier.name = 'onPrepareOptionsMenu'
-    specifier.parameters = 'Landroid/view/Menu;'
+    specifier.name = 'prepareMenuItem'
+    specifier.parameters = 'Landroid/content/Context;Landroid/view/Menu;'
 
     old_body = smali.find_method(specifier)
     pattern = r'''
@@ -611,40 +611,11 @@ def remove_traffic_monitor_ads():
     apk.decode()
 
     ccglobal.log('去除流量管理中的流量卡广告')
-    smali = apk.find_smali('"datausage_TrafficCardController"', '"updateHighDataSimCardConfiguration"').pop()
+    smali = apk.open_smali('com/finshell/sdk/trafficmonitor/utils/SystemInfoUtils.smali')
     specifier = MethodSpecifier()
-    specifier.access = MethodSpecifier.Access.PUBLIC
-    specifier.is_final = True
-    specifier.parameters = 'Landroid/content/Context;I'
-    specifier.return_type = 'V'
-    specifier.keywords.add('"updateHighDataSimCardConfiguration"')
-
-    old_body = smali.find_method(specifier)
-    pattern = r'''
-    const-string [v|p]\d+, "basewallet_traffic_card_support"
-
-    const-string [v|p]\d+, "true"
-
-    invoke-static {p1(?:, [v|p]\d+){3}}, L\S+;->\S+\(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;\)Z
-
-    move-result ([v|p]\d+)
-'''
-    repl = '''
-    const/4 \\g<1>, 0x0
-'''
-    new_body = re.sub(pattern, repl, old_body)
-    smali.method_replace(old_body, new_body)
-
-    smali = apk.find_smali('"datausage_SysFeatureUtils"').pop()
-    specifier = MethodSpecifier()
-    specifier.access = MethodSpecifier.Access.PUBLIC
-    specifier.is_final = True
+    specifier.name = 'isTabletDevice'
     specifier.parameters = ''
-    specifier.return_type = 'Ljava/lang/String;'
-    for keyword in ('"com.oplus.trafficmonitor.wallet_uri"', '"com.oplus.trafficmonitor.wallet_H5_uri"'):
-        specifier.keywords.clear()
-        specifier.keywords.add(keyword)
-        smali.method_return_null(specifier)
+    smali.method_return_boolean(specifier, True)
 
     apk.build()
 
