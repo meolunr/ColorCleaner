@@ -37,11 +37,14 @@ system_ext/priv-app/AvatarPicker
 system_ext/priv-app/BlockedNumberProvider
 system_ext/priv-app/BuiltInPrintService
 system_ext/priv-app/CallLogBackup
+system_ext/priv-app/CellBroadcastReceiver
+system_ext/priv-app/CellBroadcastService
 system_ext/priv-app/DFS
-system_ext/priv-app/StatementService
 system_ext/priv-app/UpgradeGuide
 system_ext/overlay/CellBroadcastReceiverModuleOverlay
 system_ext/overlay/CellBroadcastServiceModuleOverlay
+product/apex/com.google.android.gmssystem.prodvic.apex
+product/priv-app/StatementService
 product/overlay/CellBroadcastReceiverResCommon_Sys.apk
 my_product/app/BaiduInput_U_Product
 my_product/app/SwitchAccess
@@ -50,7 +53,6 @@ my_product/priv-app/AICallAssistant
 my_product/priv-app/AndroidAutoStubCN
 my_product/priv-app/ConfigUpdater
 my_product/priv-app/GmsCore
-my_product/priv-app/GoogleOneTimeInitializer
 my_product/priv-app/GooglePlayServicesUpdater
 my_product/priv-app/NewCallSdk
 my_product/priv-app/OVoiceManagerService
@@ -64,6 +66,7 @@ my_stock/app/AIWidgets
 my_stock/app/AIWriter
 my_stock/app/ARCore
 my_stock/app/AssistantScreen
+my_stock/app/BaseOcrScanner
 my_stock/app/BeaconLink
 my_stock/app/Browser
 my_stock/app/ChildrenSpace
@@ -75,8 +78,8 @@ my_stock/app/Gleaner
 my_stock/app/Instant
 my_stock/app/InstantService
 my_stock/app/Karaoke
+my_stock/app/OHome
 my_stock/app/OWork
-my_stock/app/OcrScanner
 my_stock/app/OplusOperationManual
 my_stock/app/OplusSecurityKeyboard
 my_stock/app/OVoiceManagerSkillService
@@ -84,6 +87,8 @@ my_stock/app/RegService
 my_stock/app/RomUpdate
 my_stock/app/SceneMode
 my_stock/app/SecurePay
+my_stock/app/SmartEngine
+my_stock/app/SmartSideBar
 my_stock/app/StdSP
 my_stock/app/TTSAccessibilityEngine
 my_stock/app/ViewTalk
@@ -95,6 +100,7 @@ my_stock/priv-app/Cota
 my_stock/priv-app/DCS
 my_stock/priv-app/DRS
 my_stock/priv-app/DeviceIntegrationService
+my_stock/priv-app/GlobalDrag
 my_stock/priv-app/GlobalSearch
 my_stock/priv-app/HeyTapSpeechAssist
 my_stock/priv-app/KeKeAppDetail
@@ -118,6 +124,7 @@ my_stock/del-app
 # 录音
 # 便签
 # 天气
+# 手机管家
 # 小布指令
 # 逍遥游
 # 银联可信服务安全组件
