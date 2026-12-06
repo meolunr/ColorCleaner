@@ -121,7 +121,7 @@ def disable_signature_verification():
             os.remove(file)
 
 
-def patch_oplus_services():
+def disable_adb_install_confirmation():
     apk = ApkFile('system/system/framework/oplus-services.jar')
     if apk.not_need_modify():
         return
@@ -133,13 +133,6 @@ def patch_oplus_services():
     specifier.name = 'allowInterceptAdbInstallInInstallStage'
     specifier.parameters = 'ILandroid/content/pm/PackageInstaller$SessionParams;Ljava/io/File;Ljava/lang/String;Landroid/content/pm/IPackageInstallObserver2;'
     smali.method_return_boolean(specifier, False)
-
-    ccglobal.log('去除已激活 VPN 通知')
-    smali = apk.open_smali('com/android/server/connectivity/VpnExtImpl.smali')
-    specifier = MethodSpecifier()
-    specifier.name = 'showNotification'
-    specifier.parameters = 'Ljava/lang/String;IILjava/lang/String;Landroid/app/PendingIntent;Lcom/android/internal/net/VpnConfig;'
-    smali.method_nop(specifier)
 
     apk.build(remove_oat=False)
     os.remove(f'{apk.file}.fsv_meta')
@@ -1000,7 +993,7 @@ def run_on_rom():
     disable_activity_start_dialog()
     turn_off_flashlight_with_power_key()
     disable_signature_verification()
-    patch_oplus_services()
+    disable_adb_install_confirmation()
     patch_system_ui()
     set_launcher_default_page()
     patch_theme_store()
