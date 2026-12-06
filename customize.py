@@ -204,6 +204,17 @@ Lcom/android/systemui/statusbar/policy/DeviceProvisionedController;')
     new_body = re.sub(pattern, repl, old_body)
     smali.method_replace(old_body, new_body)
 
+    ccglobal.log('禁用控制中心亮度和音量磁贴二级页面')
+    smali = apk.open_smali('com/oplus/systemui/qs/base/seek/OplusQsBaseToggleSliderLayout.smali')
+    specifier = MethodSpecifier()
+    specifier.name = 'setOnLayoutClickListener'
+    specifier.parameters = 'Landroid/view/View$OnClickListener;'
+    smali.method_nop(specifier)
+
+    specifier.name = 'setLongClickListener'
+    specifier.parameters = 'Landroid/view/View$OnLongClickListener;'
+    smali.method_nop(specifier)
+
     ccglobal.log('手电筒默认最高亮度')
     smali = apk.find_smali('FlashlightControllerImpl$', '.super Landroid/hardware/camera2/CameraManager$TorchCallback;', package='com/android/systemui/statusbar/policy').pop()
     specifier = MethodSpecifier()
